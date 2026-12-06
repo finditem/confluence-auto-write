@@ -1,4 +1,4 @@
-"""Weekly meeting note generator for the backend team: pulls commits from GitHub, upserts a Confluence page."""
+"""Weekly meeting note generator for the backend team: pulls commits from GitHub, creates a Confluence page."""
 import os
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -6,7 +6,7 @@ from html import escape
 import requests
 from dotenv import load_dotenv
 
-from common.confluence_client import get_or_create_folder, upsert_page
+from common.confluence_client import get_or_create_folder, create_page_if_absent
 
 load_dotenv()
 
@@ -184,14 +184,17 @@ def main():
     work_summary = summarize_work_summary(work_summary)
     body_html = render_page(iso_date, work_summary)
 
-    result = upsert_page(
+    result = create_page_if_absent(
         base_url=base_url,
         space_key=space_key,
         parent_id=monthly_folder_id,
         title=title,
         body_html=body_html,
     )
-    print(f"Upserted page: {result['_links']['base']}{result['_links']['webui']}")
+    if result is None:
+        print(f"Page '{title}' already exists — left untouched")
+    else:
+        print(f"Created page: {result['_links']['base']}{result['_links']['webui']}")
 
 
 if __name__ == "__main__":

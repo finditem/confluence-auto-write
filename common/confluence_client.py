@@ -52,27 +52,18 @@ def get_or_create_folder(base_url, space_key, parent_id, title):
     return resp.json()["id"]
 
 
-def upsert_page(base_url, space_key, parent_id, title, body_html):
-    existing = find_existing_page(base_url, space_key, title)
+def create_page_if_absent(base_url, space_key, parent_id, title, body_html):
+    """Create the page; if one with this title already exists, leave it untouched and return None.
+    Never overwrite: by the time a (possibly hours-late) run lands, people may have filled the page in."""
+    if find_existing_page(base_url, space_key, title):
+        return None
     payload = {
         "type": "page",
         "title": title,
         "space": {"key": space_key},
+        "ancestors": [{"id": parent_id}],
         "body": {"storage": {"value": body_html, "representation": "storage"}},
     }
-    if existing:
-        payload["version"] = {"number": existing["version"]["number"] + 1}
-        resp = requests.put(
-            f"{base_url}/wiki/rest/api/content/{existing['id']}",
-            auth=confluence_auth(),
-            json=payload,
-        )
-    else:
-        payload["ancestors"] = [{"id": parent_id}]
-        resp = requests.post(
-            f"{base_url}/wiki/rest/api/content",
-            auth=confluence_auth(),
-            json=payload,
-        )
+    resp = requests.post(f"{base_url}/wiki/rest/api/content", auth=confluence_auth(), json=payload)
     resp.raise_for_status()
     return resp.json()

@@ -11,7 +11,7 @@ from html import escape
 
 from dotenv import load_dotenv
 
-from common.confluence_client import get_or_create_folder, get_page_body, upsert_page
+from common.confluence_client import get_or_create_folder, get_page_body, create_page_if_absent
 
 load_dotenv()
 
@@ -114,14 +114,17 @@ def main():
         title=monthly_folder_title,
     )
 
-    result = upsert_page(
+    result = create_page_if_absent(
         base_url=base_url,
         space_key=combined_space_key,
         parent_id=monthly_folder_id,
         title=title,
         body_html=body_html,
     )
-    print(f"Upserted page: {result['_links']['base']}{result['_links']['webui']}")
+    if result is None:
+        print(f"Page '{title}' already exists — left untouched")
+    else:
+        print(f"Created page: {result['_links']['base']}{result['_links']['webui']}")
 
 
 if __name__ == "__main__":

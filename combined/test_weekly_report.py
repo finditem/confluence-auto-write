@@ -30,4 +30,10 @@ assert "2. 백엔드 공유 사안</strong></p>\n<p>-</p>" in page
 for label in ["3. 최종 공유 사안", "4. 전체 회의 공유 사안", "5. 공유/이슈/질문 공유"]:
     assert f"<strong>{label}</strong>" in page
 
+# an existing page is never overwritten: no write call goes out, returns None
+import common.confluence_client as cc
+cc.find_existing_page = lambda *a: {"id": "1"}
+cc.requests.post = cc.requests.put = lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not write"))
+assert cc.create_page_if_absent("u", "S", "p", "t", "<p/>") is None
+
 print("ok")
