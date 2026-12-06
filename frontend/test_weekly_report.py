@@ -25,6 +25,9 @@ assert render_person_block("지권", {}, "a") == (
 # person's fixed category list differs (수현 gets 일정관리, not 모니터링)
 assert "(일정관리) :" in render_person_block("수현", {}, "b")
 
+# a category outside the fixed list still shows when it has commits (not silently dropped)
+assert "(어드민) : fix" in render_person_block("수현", {"어드민": ["fix"]}, "b")
+
 # HTML-escapes commit messages to avoid breaking the Confluence page
 assert "&lt;script&gt;" in render_person_block("수현", {"운영": ["<script>bad</script>"]}, "b")
 

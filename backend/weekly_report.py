@@ -18,7 +18,14 @@ PEOPLE = [
     ("박상혁", "sangcci", "712020:d3304c0e-4c6a-4a1d-aa2f-9155d174a641"),
 ]
 
-REPOS = ["finditem/FI-BE"]
+# (repo, category) — one category per repo; every person shows every category, in this order,
+# even with no commits, so people can fill in work the bot can't see
+REPO_RULES = [
+    ("finditem/FI-BE", "서버"),
+    ("finditem/FI-INFRA", "인프라"),
+    ("finditem/DOCS", "문서"),
+]
+CATEGORIES = [category for _, category in REPO_RULES]
 
 GITHUB_API = "https://api.github.com"
 
@@ -44,12 +51,13 @@ def fetch_commits(repo, author, since, until):
 
 
 def build_work_summary(since, until):
-    """{person_name: [commit message, ...]} — no path/category split, single backend repo."""
-    summary = {name: [] for name, _, _ in PEOPLE}
-    for repo in REPOS:
+    """{person_name: {category: [commit message, ...]}}"""
+    summary = {name: {} for name, _, _ in PEOPLE}
+    for repo, category in REPO_RULES:
         for name, username, _ in PEOPLE:
-            for commit in fetch_commits(repo, username, since, until):
-                summary[name].append(commit["commit"]["message"].splitlines()[0])
+            messages = [c["commit"]["message"].splitlines()[0] for c in fetch_commits(repo, username, since, until)]
+            if messages:
+                summary[name].setdefault(category, []).extend(messages)
     return summary
 
 
@@ -87,8 +95,11 @@ def summarize_commits(messages):
 
 
 def summarize_work_summary(work_summary):
-    """{person: [commit message, ...]} -> {person: summary}"""
-    return {name: summarize_commits(messages) for name, messages in work_summary.items()}
+    """{person: {category: [commit message, ...]}} -> {person: {category: summary}}"""
+    return {
+        name: {category: summarize_commits(messages) for category, messages in categories.items()}
+        for name, categories in work_summary.items()
+    }
 
 
 def render_mention(account_id):
@@ -98,13 +109,21 @@ def render_mention(account_id):
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 
 
-def render_people_list(work_summary):
-    """One line per person: 'a. 이름 : 요약' — no per-category breakdown (single-repo, no split)."""
-    lines = []
-    for i, (name, _, _) in enumerate(PEOPLE):
-        summary = work_summary.get(name) or "-"
-        lines.append(f'<p style="margin-left: 30.0px;">{LETTERS[i]}. {escape(name)} : {escape(summary)}</p>')
+def render_person_block(name, categories, letter):
+    """'a. 이름:' then one '(카테고리) : 요약' line per category, same layout as the frontend report."""
+    lines = [f'<p style="margin-left: 30.0px;">{letter}. {escape(name)}:</p>']
+    for category in CATEGORIES:
+        summary = categories.get(category)
+        suffix = f" {escape(summary)}" if summary else ""
+        lines.append(f'<p style="margin-left: 60.0px;">({escape(category)}) :{suffix}</p>')
     return "".join(lines)
+
+
+def render_people_list(work_summary):
+    return "".join(
+        render_person_block(name, work_summary.get(name, {}), LETTERS[i])
+        for i, (name, _, _) in enumerate(PEOPLE)
+    )
 
 
 def render_emoji(name, shortname, emoji_id, fallback):

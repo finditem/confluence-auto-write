@@ -8,18 +8,24 @@ assert (
 )
 assert extract_openai_text({"output": []}) == ""
 
-# no category parentheses — just "letter. name : summary"
-html = render_people_list({"유세정": "API 리팩터링, CORS 설정 정리"})
-assert '<p style="margin-left: 30.0px;">a. 유세정 : API 리팩터링, CORS 설정 정리</p>' in html
+# one line per category, same layout as the frontend report
+html = render_people_list({"유세정": {"서버": "API 리팩터링, CORS 설정 정리"}})
+assert '<p style="margin-left: 60.0px;">(서버) : API 리팩터링, CORS 설정 정리</p>' in html
 
-# missing summary renders a dash, not blank
+# every person shows every category, even with no commits, so they can fill it in by hand
 assert render_people_list({}) == (
-    '<p style="margin-left: 30.0px;">a. 유세정 : -</p>'
-    '<p style="margin-left: 30.0px;">b. 박상혁 : -</p>'
+    '<p style="margin-left: 30.0px;">a. 유세정:</p>'
+    '<p style="margin-left: 60.0px;">(서버) :</p>'
+    '<p style="margin-left: 60.0px;">(인프라) :</p>'
+    '<p style="margin-left: 60.0px;">(문서) :</p>'
+    '<p style="margin-left: 30.0px;">b. 박상혁:</p>'
+    '<p style="margin-left: 60.0px;">(서버) :</p>'
+    '<p style="margin-left: 60.0px;">(인프라) :</p>'
+    '<p style="margin-left: 60.0px;">(문서) :</p>'
 )
 
 # HTML-escapes the summary to avoid breaking the Confluence page
-assert "&lt;script&gt;" in render_people_list({"유세정": "<script>bad</script>"})
+assert "&lt;script&gt;" in render_people_list({"유세정": {"서버": "<script>bad</script>"}})
 
 # sections 1-4 are numbered inline labels, not headings
 page = render_page("2026-07-27", {})
