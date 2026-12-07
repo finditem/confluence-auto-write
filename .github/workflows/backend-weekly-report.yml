@@ -1,8 +1,6 @@
 name: Backend Weekly Report
 
 on:
-  schedule:
-    - cron: "47 22 * * 0" # every Monday 07:47 KST (Sunday 22:47 UTC)
   workflow_dispatch: {}
 
 jobs:

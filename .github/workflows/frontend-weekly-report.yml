@@ -1,8 +1,6 @@
 name: Frontend Weekly Report
 
 on:
-  schedule:
-    - cron: "30 2 * * 1" # every Monday 11:30 KST
   workflow_dispatch: {}
 
 jobs:
