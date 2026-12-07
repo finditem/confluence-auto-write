@@ -21,7 +21,7 @@ PEOPLE = [
 
 # Categories always shown per person, in display order
 PERSON_CATEGORIES = {
-    "지권": ["모바일", "모니터링", "어드민"],
+    "지권": ["모바일", "데스크탑", "모니터링", "어드민"],
     "수현": ["모바일", "데스크탑", "일정관리"],
     "준열": ["모바일", "패키지", "모니터링"],
 }

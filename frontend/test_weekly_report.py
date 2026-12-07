@@ -18,6 +18,7 @@ assert "(모니터링) : add alert" in html
 assert render_person_block("지권", {}, "a") == (
     '<p style="margin-left: 30.0px;">a. 지권:</p>'
     '<p style="margin-left: 60.0px;">(모바일) :</p>'
+    '<p style="margin-left: 60.0px;">(데스크탑) :</p>'
     '<p style="margin-left: 60.0px;">(모니터링) :</p>'
     '<p style="margin-left: 60.0px;">(어드민) :</p>'
 )
