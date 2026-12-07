@@ -9,15 +9,15 @@ assert (
 assert extract_openai_text({"output": []}) == ""
 
 # person with commits renders each fixed category on its own line, colon-prefixed
-html = render_person_block("준열", {"운영": ["fix bug"], "모니터링": ["add alert"]}, "c")
-assert "(운영) : fix bug" in html
+html = render_person_block("준열", {"모바일": ["fix bug"], "모니터링": ["add alert"]}, "c")
+assert "(모바일) : fix bug" in html
 assert "(모니터링) : add alert" in html
 
 # name sits on its own line; every category line (including the first) gets the
 # same deeper indent, so they align with each other instead of the "a." label
 assert render_person_block("지권", {}, "a") == (
     '<p style="margin-left: 30.0px;">a. 지권:</p>'
-    '<p style="margin-left: 60.0px;">(운영) :</p>'
+    '<p style="margin-left: 60.0px;">(모바일) :</p>'
     '<p style="margin-left: 60.0px;">(모니터링) :</p>'
     '<p style="margin-left: 60.0px;">(어드민) :</p>'
 )
@@ -29,7 +29,7 @@ assert "(일정관리) :" in render_person_block("수현", {}, "b")
 assert "(어드민) : fix" in render_person_block("수현", {"어드민": ["fix"]}, "b")
 
 # HTML-escapes commit messages to avoid breaking the Confluence page
-assert "&lt;script&gt;" in render_person_block("수현", {"운영": ["<script>bad</script>"]}, "b")
+assert "&lt;script&gt;" in render_person_block("수현", {"모바일": ["<script>bad</script>"]}, "b")
 
 # people are rendered as literal a./b./c.-prefixed, indented paragraphs
 people_html = render_people_list({})

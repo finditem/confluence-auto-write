@@ -21,9 +21,9 @@ PEOPLE = [
 
 # Categories always shown per person, in display order
 PERSON_CATEGORIES = {
-    "지권": ["운영", "모니터링", "어드민"],
-    "수현": ["운영", "데스크탑", "일정관리"],
-    "준열": ["운영", "패키지", "모니터링"],
+    "지권": ["모바일", "모니터링", "어드민"],
+    "수현": ["모바일", "데스크탑", "일정관리"],
+    "준열": ["모바일", "패키지", "모니터링"],
 }
 
 # (repo, [(paths, category)])  — empty paths list = whole repo
@@ -33,7 +33,7 @@ REPO_RULES = [
         (["apps/schedule"], "일정관리"),
     ]),
     ("finditem/FI-FE", [
-        ([], "운영"),
+        ([], "모바일"),
     ]),
     ("finditem/admin", [
         ([], "어드민"),
